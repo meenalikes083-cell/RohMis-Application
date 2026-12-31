@@ -33,7 +33,7 @@ jobs:
       - name: Create Debug Keystore
         run: |
           keytool -genkeypair -v \
-            -keystore "$PROJECT_DIR/app/debug.keystore" \
+            -keystore "$PROJECT_DIR/source/debug.keystore"\
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
