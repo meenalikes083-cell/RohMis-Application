@@ -32,9 +32,11 @@ jobs:
 
       - name: Create Debug Keystore
         run: |
-          mkdir -p "$PROJECT_DIR/app"
+          - name: Create Debug Keystore
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/source"
           keytool -genkeypair -v \
-            -keystore "$PROJECT_DIR/app/debug.keystore" \
+            -keystore "$GITHUB_WORKSPACE/source/debug.keystore" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
