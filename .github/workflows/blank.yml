@@ -32,8 +32,6 @@ jobs:
 
       - name: Create Debug Keystore
         run: |
-          - name: Create Debug Keystore
-        run: |
           mkdir -p "$GITHUB_WORKSPACE/source"
           keytool -genkeypair -v \
             -keystore "$GITHUB_WORKSPACE/source/debug.keystore" \
