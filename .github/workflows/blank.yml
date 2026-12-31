@@ -32,8 +32,9 @@ jobs:
 
       - name: Create Debug Keystore
         run: |
+          mkdir -p "$PROJECT_DIR/app"
           keytool -genkeypair -v \
-            -keystore "$GITHUB_WORKSPACE/source/debug.keystore" \\
+            -keystore "$PROJECT_DIR/app/debug.keystore" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
@@ -41,7 +42,6 @@ jobs:
             -keysize 2048 \
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
-
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
