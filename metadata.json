@@ -1,0 +1,8 @@
+{
+  "name": "RohMis Application",
+  "description": "Social voice chat rooms with 4–12 seats, LiveKit audio, posts, likes, comments, user profiles, and multiplayer Ludo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

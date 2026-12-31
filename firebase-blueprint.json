@@ -1,0 +1,387 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile for a Mehfil user without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name (1-50 chars)." },
+        "handle": { "type": "string", "description": "Unique-style handle (2-30 chars)." },
+        "bio": { "type": "string", "description": "Short bio (0-220 chars)." },
+        "avatarUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "avatarData": { "type": "string", "description": "Optional compact Base64 JPEG avatar under 220KB." },
+        "accentColorHex": { "type": "string", "description": "Optional aura accent hex color." },
+        "roomsHosted": { "type": "integer", "description": "Number of rooms hosted." },
+        "gamesWon": { "type": "integer", "description": "Number of Ludo games won." },
+        "postsCount": { "type": "integer", "description": "Number of posts created." },
+        "followersCount": { "type": "integer", "description": "Number of followers." },
+        "followingCount": { "type": "integer", "description": "Number of users followed." },
+        "online": { "type": "boolean", "description": "Online presence flag." },
+        "vipTier": { "type": "string", "enum": ["NONE", "BRONZE", "SILVER", "GOLD", "ROYAL"], "description": "Server-managed VIP tier." },
+        "vipExpiresAt": { "type": "string", "format": "date-time", "description": "Server-managed VIP expiry timestamp." },
+        "selectedFrame": { "type": "string", "enum": ["NONE", "BRONZE_RING", "SILVER_SHIMMER", "GOLD_ROYAL", "ROYAL_AURA"], "description": "Selected VIP avatar frame." },
+        "selectedChatEffect": { "type": "string", "enum": ["NONE", "AMBER_GLOW", "STARDUST", "GOLDEN_RIBBON", "ROYAL_SPARKLE"], "description": "Selected VIP voice-room chat effect." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Last active timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() on write." }
+      },
+      "required": ["userId", "displayName", "handle", "bio", "roomsHosted", "gamesWon", "postsCount", "createdAt", "updatedAt"]
+    },
+    "VoiceRoom": {
+      "title": "VoiceRoom",
+      "description": "LiveKit-backed social voice chat room with 4, 6, 8, 10, or 12 seats.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "description": "Room creator UID." },
+        "hostName": { "type": "string", "description": "Host display name." },
+        "hostAvatarUrl": { "type": "string", "description": "Optional host avatar URL." },
+        "title": { "type": "string", "description": "Room title (2-80 chars)." },
+        "topic": { "type": "string", "description": "Category tag (0-40 chars)." },
+        "description": { "type": "string", "description": "Room description (0-220 chars)." },
+        "seatCount": { "type": "integer", "enum": [4, 6, 8, 10, 12], "description": "Total seat capacity." },
+        "occupiedCount": { "type": "integer", "description": "Currently occupied seats count." },
+        "status": { "type": "string", "enum": ["LIVE", "ENDED"], "description": "Room lifecycle state." },
+        "livekitRoomName": { "type": "string", "description": "LiveKit room identifier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() on write." }
+      },
+      "required": ["hostId", "hostName", "title", "topic", "description", "seatCount", "occupiedCount", "status", "livekitRoomName", "createdAt", "updatedAt"]
+    },
+    "RoomSeat": {
+      "title": "RoomSeat",
+      "description": "Single occupied seat inside a voice room.",
+      "type": "object",
+      "properties": {
+        "seatIndex": { "type": "integer", "description": "Seat slot index 0..11." },
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "hostId": { "type": "string", "description": "Denormalized room host UID." },
+        "userId": { "type": "string", "description": "Seat occupant UID." },
+        "displayName": { "type": "string", "description": "Occupant display name." },
+        "avatarUrl": { "type": "string", "description": "Optional occupant avatar URL." },
+        "muted": { "type": "boolean", "description": "Microphone muted flag." },
+        "speaking": { "type": "boolean", "description": "Active speaker indicator." },
+        "role": { "type": "string", "enum": ["HOST", "SPEAKER"], "description": "Seat role." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() when seated." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp() on update." }
+      },
+      "required": ["seatIndex", "roomId", "hostId", "userId", "displayName", "muted", "speaking", "role", "joinedAt", "updatedAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "In-room text chat message.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "senderName", "text", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Social feed text or photo post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "photoData": { "type": "string", "description": "Compact Base64 JPEG data under 220KB (photo or video thumbnail)." },
+        "mediaType": { "type": "string", "enum": ["TEXT", "PHOTO", "VIDEO"], "description": "Post media kind." },
+        "videoUrl": { "type": "string", "description": "Optional HTTPS video URL." },
+        "tag": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "caption", "visibility", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Per-user like marker on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a social feed post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "createdAt"]
+    },
+    "LudoGame": {
+      "title": "LudoGame",
+      "description": "Real-time multiplayer Ludo game table (2 to 4 players).",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "title": { "type": "string" },
+        "roomCode": { "type": "string", "description": "Optional 4-8 character uppercase room join code." },
+        "maxPlayers": { "type": "integer" },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "turnColor": { "type": "integer" },
+        "diceValue": { "type": "integer" },
+        "mustMove": { "type": "boolean" },
+        "lastAction": { "type": "string" },
+        "winnerUid": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "playerUids": { "type": "array" },
+        "playerNames": { "type": "array" },
+        "tokens": { "type": "array" },
+        "turnCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "title", "maxPlayers", "status", "turnColor", "diceValue", "mustMove", "lastAction", "playerUids", "playerNames", "tokens", "turnCount", "createdAt", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Directed follow relationship edge.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetUserId", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "1-to-1 private message thread.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantAvatars": { "type": "object" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Single private message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "participantUids", "senderId", "senderName", "recipientId", "text", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Per-user notification for likes, comments, messages, and follows.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "type": { "type": "string", "enum": ["LIKE", "COMMENT", "MESSAGE", "FOLLOW"] },
+        "text": { "type": "string" },
+        "refId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "text", "read", "createdAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Server-only virtual coin wallet for a user. Zero client writes allowed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "balance": { "type": "integer" },
+        "totalEarned": { "type": "integer" },
+        "totalSpent": { "type": "integer" },
+        "totalGiftsSent": { "type": "integer" },
+        "totalGiftsReceived": { "type": "integer" },
+        "dailyStreak": { "type": "integer" },
+        "lastDailyClaimDate": { "type": "string" },
+        "vipTier": { "type": "string", "enum": ["NONE", "BRONZE", "SILVER", "GOLD", "ROYAL"] },
+        "vipExpiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balance"]
+    },
+    "GiftItem": {
+      "title": "GiftItem",
+      "description": "Server-managed virtual gift catalog entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "emoji": { "type": "string" },
+        "coinCost": { "type": "integer" },
+        "animationType": { "type": "string" },
+        "category": { "type": "string" },
+        "vipOnly": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" }
+      },
+      "required": ["name", "emoji", "coinCost", "animationType", "active"]
+    },
+    "VipPlan": {
+      "title": "VipPlan",
+      "description": "Server-managed VIP membership tier plan.",
+      "type": "object",
+      "properties": {
+        "tier": { "type": "string", "enum": ["BRONZE", "SILVER", "GOLD", "ROYAL"] },
+        "name": { "type": "string" },
+        "coinPrice": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "badgeLabel": { "type": "string" },
+        "frameStyle": { "type": "string" },
+        "chatEffect": { "type": "string" },
+        "dailyBonusMultiplier": { "type": "number" },
+        "perks": { "type": "array" },
+        "sortOrder": { "type": "integer" }
+      },
+      "required": ["tier", "name", "coinPrice", "durationDays"]
+    },
+    "EconomyTransaction": {
+      "title": "EconomyTransaction",
+      "description": "Immutable server-written coin and gift ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "counterpartyId": { "type": "string" },
+        "counterpartyName": { "type": "string" },
+        "type": { "type": "string" },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "giftId": { "type": "string" },
+        "giftName": { "type": "string" },
+        "giftEmoji": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "roomId": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "balanceAfter", "createdAt"]
+    },
+    "RoomGiftEvent": {
+      "title": "RoomGiftEvent",
+      "description": "Server-written real-time gift animation broadcast in a voice room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderVipTier": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "giftId": { "type": "string" },
+        "giftName": { "type": "string" },
+        "giftEmoji": { "type": "string" },
+        "animationType": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "coinValue": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "recipientId", "giftId", "animationType", "quantity", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles (no PII)."
+    },
+    "/users/{userId}/followers/{followerId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Users following {userId}."
+    },
+    "/users/{userId}/following/{targetUserId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Users that {userId} follows."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Per-user inbox notifications."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1-to-1 message threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Private messages scoped to participants."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/VoiceRoom" },
+      "description": "Active and ended voice chat rooms."
+    },
+    "/rooms/{roomId}/seats/{seatIndex}": {
+      "schema": { "$ref": "#/entities/RoomSeat" },
+      "description": "Occupied seats within a voice chat room."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Real-time text messages inside a voice room."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Social feed text, photo, and video posts."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Post like records keyed by user UID."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments attached to a post."
+    },
+    "/ludo_games/{gameId}": {
+      "schema": { "$ref": "#/entities/LudoGame" },
+      "description": "Multiplayer Ludo matches synchronized in real time."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Server-managed virtual coin wallet (client read owner/admin only; writes disabled)."
+    },
+    "/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/GiftItem" },
+      "description": "Virtual gift catalog (client read-only; admin server writes only)."
+    },
+    "/vip_plans/{planId}": {
+      "schema": { "$ref": "#/entities/VipPlan" },
+      "description": "VIP membership plans (client read-only; admin server writes only)."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/EconomyTransaction" },
+      "description": "Immutable economy transaction ledger (client read scoped to owner/counterparty/admin; writes disabled)."
+    },
+    "/rooms/{roomId}/gift_events/{eventId}": {
+      "schema": { "$ref": "#/entities/RoomGiftEvent" },
+      "description": "Real-time gift animation events inside a voice room (client read-only; writes disabled)."
+    },
+    "/admins/{userId}": {
+      "schema": { "type": "object" },
+      "description": "Admin role marker (self-read only; zero client writes)."
+    }
+  }
+}
